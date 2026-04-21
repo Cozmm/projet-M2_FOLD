@@ -1,0 +1,170 @@
+<!-- Auteurs : Maxime Biedrzycki (wrapper, interface, documentation)
+              Hala Jabar (visualisation 3D, tests, deploiement ToolShed) -->
+<tool id="m2fold" name="M2FOLD" version="@TOOL_VERSION@@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>Prediction de structure proteique 3D par IA</description>
+
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+
+    <edam_topics>
+        <edam_topic>topic_0082</edam_topic>
+    </edam_topics>
+    <edam_operations>
+        <edam_operation>operation_0474</edam_operation>
+    </edam_operations>
+
+    <expand macro="requirements" />
+
+    <command detect_errors="exit_code"><![CDATA[
+        #if $input_type.input_type_selector == "cif":
+            python '$__tool_directory__/scripts/extract_fasta_from_cif.py'
+                --input '$input_type.cif_file'
+                --output extracted_sequence.fasta
+            &&
+            #set $fasta_input = "extracted_sequence.fasta"
+        #else:
+            #set $fasta_input = $input_type.fasta_file
+        #end if
+
+        python '$__tool_directory__/scripts/predict.py'
+            --input '$fasta_input'
+            --mode '$mode'
+            --output_pdb '$output_pdb'
+            --output_scores '$output_scores'
+            --output_metrics '$output_metrics'
+            --tool_dir '$__tool_directory__'
+            #if $model_path:
+            --model_path '$model_path'
+            #end if
+
+    ]]></command>
+
+    <inputs>
+        <!-- Selection du type d'entree : CIF ou FASTA -->
+        <conditional name="input_type">
+            <param name="input_type_selector" type="select"
+                   label="Type d'entree">
+                <option value="cif" selected="true">Fichier CIF/mmCIF (structure)</option>
+                <option value="fasta">Fichier FASTA (sequence)</option>
+            </param>
+            <when value="cif">
+                <param name="cif_file" type="data" format="cif"
+                       label="Fichier CIF/mmCIF"
+                       help="Structure proteique. La sequence FASTA sera extraite automatiquement." />
+            </when>
+            <when value="fasta">
+                <param name="fasta_file" type="data" format="fasta"
+                       label="Fichier FASTA"
+                       help="Sequence proteique au format FASTA." />
+            </when>
+        </conditional>
+
+        <!-- Mode de prediction -->
+        <param name="mode" type="select" label="Mode de prediction">
+            <option value="monomer" selected="true">Monomere</option>
+            <option value="multimer">Multimere</option>
+        </param>
+
+        <!-- Chemin optionnel vers le modele .keras (administration uniquement) -->
+        <param name="model_path" type="hidden" value="" optional="true"
+               label="Chemin du modele .keras"
+               help="Laisser vide pour utiliser le modele par defaut (ou le mode mock si absent)." />
+
+    </inputs>
+
+    <outputs>
+        <data name="output_pdb" format="pdb"
+              label="${tool.name} on ${on_string}: Structure PDB" />
+        <data name="output_html" format="html"
+              label="${tool.name} on ${on_string}: Visualisation 3D"
+              from_work_dir="visualization_report.html">
+            <actions>
+                <action type="format" default="html"/>
+            </actions>
+        </data>
+        <data name="output_scores" format="tabular"
+              label="${tool.name} on ${on_string}: Scores pLDDT" />
+        <data name="output_metrics" format="json"
+              label="${tool.name} on ${on_string}: Metriques" />
+    </outputs>
+
+    <tests>
+        <!-- Test 1 : entree FASTA monomere -->
+        <test expect_num_outputs="4">
+            <conditional name="input_type">
+                <param name="input_type_selector" value="fasta" />
+                <param name="fasta_file" value="test_monomer.fasta" />
+            </conditional>
+            <param name="mode" value="monomer" />
+            <output name="output_pdb" ftype="pdb">
+                <assert_contents>
+                    <has_text text="ATOM" />
+                </assert_contents>
+            </output>
+        </test>
+        <!-- Test 2 : entree CIF -->
+        <test expect_num_outputs="4">
+            <conditional name="input_type">
+                <param name="input_type_selector" value="cif" />
+                <param name="cif_file" value="test_structure.cif" />
+            </conditional>
+            <param name="mode" value="monomer" />
+            <output name="output_pdb" ftype="pdb">
+                <assert_contents>
+                    <has_text text="ATOM" />
+                </assert_contents>
+            </output>
+        </test>
+        <!-- Test 3 : mode multimere -->
+        <test expect_num_outputs="4">
+            <conditional name="input_type">
+                <param name="input_type_selector" value="fasta" />
+                <param name="fasta_file" value="test_multimer.fasta" />
+            </conditional>
+            <param name="mode" value="multimer" />
+            <output name="output_pdb" ftype="pdb">
+                <assert_contents>
+                    <has_text text="ATOM" />
+                    <has_text text="MODEL" />
+                </assert_contents>
+            </output>
+        </test>
+    </tests>
+
+
+    <help><![CDATA[
+.. class:: infomark
+
+**M2FOLD -- Prediction de structure proteique 3D par Intelligence Artificielle**
+
+**Entrees acceptees :**
+
+- **Fichier CIF/mmCIF** (recommande) : structure proteique existante.
+  La sequence est extraite automatiquement pour la prediction.
+- **Fichier FASTA** : sequence proteique brute si aucune structure n'est disponible.
+
+**Modes de prediction :**
+
+- **Monomere** : prediction d'une seule chaine proteique
+- **Multimere** : prediction d'un complexe multi-chaines
+
+**Sorties produites :**
+
+- **Structure PDB** : modele 3D predit
+- **Visualisation HTML** : viewer 3D interactif avec coloration pLDDT
+- **Scores pLDDT** : confiance locale par residu (format TSV)
+- **Metriques JSON** : pTM, PAE et statistiques detaillees
+
+**Interpretation des scores pLDDT :**
+
+- > 90 : tres fiable (bleu)
+- 70-90 : fiable (cyan)
+- 50-70 : incertain (jaune)
+- < 50 : non fiable (orange)
+    ]]></help>
+
+    <expand macro="citations" />
+
+</tool>
+

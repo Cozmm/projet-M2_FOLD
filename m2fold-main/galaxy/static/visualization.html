@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>M2FOLD - Visualisation 3D</title>
+    <script src="https://3dmol.csb.pitt.edu/build/3Dmol-min.js"
+            onerror="(function(){ var c=document.getElementById('viewer-container'); var p=document.createElement('p'); p.style.cssText='padding:20px;color:red;'; p.textContent='Erreur : impossible de charger 3Dmol.js (CDN inaccessible). Verifiez votre connexion internet ou contactez l\'administrateur Galaxy.'; c.appendChild(p); })();"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+        h1 { color: #333; }
+        #viewer-container { width: 100%; height: 500px; position: relative; border: 1px solid #ccc; background: white; }
+        #metrics-panel { margin-top: 20px; }
+        #metrics-table { border-collapse: collapse; width: 100%; max-width: 600px; }
+        #metrics-table th, #metrics-table td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        #metrics-table th { background: #eee; }
+        .score-legend { display: flex; gap: 10px; margin: 10px 0; }
+        .score-legend span { padding: 4px 8px; border-radius: 4px; font-size: 0.9em; }
+        .plddt-high { background: #0053d6; color: white; }
+        .plddt-good { background: #65cbf3; }
+        .plddt-low { background: #ffdb13; }
+        .plddt-vlow { background: #ff7d45; }
+        #controls { margin: 10px 0; }
+        #controls button { padding: 6px 12px; margin-right: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>M2FOLD - Resultats de prediction de structure</h1>
+
+    <div class="score-legend">
+        <span class="plddt-high">pLDDT &gt; 90 (Tres fiable)</span>
+        <span class="plddt-good">70-90 (Fiable)</span>
+        <span class="plddt-low">50-70 (Incertain)</span>
+        <span class="plddt-vlow">&lt; 50 (Non fiable)</span>
+    </div>
+
+    <div id="viewer-container">
+    </div>
+
+    <div id="controls">
+        <button onclick="resetView()">Reset vue</button>
+        <button onclick="toggleStyle('cartoon')">Cartoon</button>
+        <button onclick="toggleStyle('stick')">Stick</button>
+        <button onclick="toggleStyle('sphere')">Sphere</button>
+        <button onclick="toggleSpin()">Rotation auto</button>
+    </div>
+
+    <div id="metrics-panel">
+        <h2>Metriques de qualite</h2>
+        <table id="metrics-table">
+            <tr><th>Metrique</th><th>Valeur</th><th>Interpretation</th></tr>
+            <!-- Rempli dynamiquement par JavaScript -->
+        </table>
+    </div>
+
+    <!-- M2FOLD_DATA_INJECTION_POINT -->
+    <script>
+        var defined_pdb_data = typeof pdb_data !== 'undefined' ? pdb_data : null;
+        var defined_metrics = typeof metrics_data !== 'undefined' ? metrics_data : null;
+
+        var viewer = null;
+        var spinning = false;
+
+        // Coloration par B-factor (pLDDT)
+        function colorByPLDDT() {
+            viewer.setStyle({}, {
+                cartoon: {
+                    colorfunc: function(atom) {
+                        var b = atom.b;
+                        if (b > 90) return '#0053d6';
+                        else if (b > 70) return '#65cbf3';
+                        else if (b > 50) return '#ffdb13';
+                        else return '#ff7d45';
+                    }
+                }
+            });
+            viewer.render();
+        }
+
+        // Changer le style d'affichage
+        function toggleStyle(style) {
+            var styleObj = {};
+            styleObj[style] = {
+                colorfunc: function(atom) {
+                    var b = atom.b;
+                    if (b > 90) return '#0053d6';
+                    else if (b > 70) return '#65cbf3';
+                    else if (b > 50) return '#ffdb13';
+                    else return '#ff7d45';
+                }
+            };
+            viewer.setStyle({}, styleObj);
+            viewer.render();
+        }
+
+        // Reset de la vue
+        function resetView() {
+            viewer.zoomTo();
+            viewer.render();
+        }
+
+        // Rotation automatique
+        function toggleSpin() {
+            spinning = !spinning;
+            viewer.spin(spinning);
+        }
+
+        // Afficher les metriques dans le tableau
+        function displayMetrics(data) {
+            var table = document.getElementById('metrics-table');
+            if (!data) return;
+
+            var rows = [
+                ['pLDDT moyen', data.plddt_mean, data.plddt_mean > 70 ? 'Fiable' : 'Incertain'],
+                ['Score pTM', data.ptm_score, data.ptm_score > 0.5 ? 'Bon repliement' : 'Faible confiance'],
+                ['Longueur sequence', data.sequence_length, '-'],
+                ['Confiance globale', data.model_confidence, '-']
+            ];
+
+            rows.forEach(function(row) {
+                if (row[1] === undefined || row[1] === null) return;
+                var tr = document.createElement('tr');
+                row.forEach(function(cell) {
+                    var td = document.createElement('td');
+                    td.textContent = cell;
+                    tr.appendChild(td);
+                });
+                table.appendChild(tr);
+            });
+        }
+
+        // Initialisation du viewer
+        function init() {
+            viewer = $3Dmol.createViewer('viewer-container', {
+                backgroundColor: 'white'
+            });
+
+            if (defined_pdb_data) {
+                viewer.addModel(defined_pdb_data, 'pdb');
+                colorByPLDDT();
+                viewer.zoomTo();
+                viewer.render();
+            } else {
+                document.getElementById('viewer-container').innerHTML =
+                    '<p style="padding:20px;">En attente des donnees PDB...</p>';
+            }
+
+            if (defined_metrics) {
+                displayMetrics(defined_metrics);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

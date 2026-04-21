@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Si vous utilisez ce logiciel, merci de citer comme suit."
+title: "M2FOLD - Prédicteur de structure de protéines"
+type: software
+license: GPL-3.0-or-later
+repository-code: "https://gitlab.univ-nantes.fr/m2bi-alt/m2fold"
+authors:
+  - family-names: Diouf
+    given-names: Sonhibou
+  - family-names: Sy
+    given-names: Néné Maïrame
+  - family-names: Fridolin
+  - family-names: Biedrzycki
+    given-names: Maxime
+  - family-names: Martin
+    given-names: Côme
+  - family-names: Rémy
+    given-names: Dylan
+  - family-names: Guitteny
+    given-names: Sarah
+  - family-names: Jabar
+    given-names: Hala

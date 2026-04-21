@@ -1,0 +1,110 @@
+#!/bin/bash
+# M2FOLD - Script principal pour la prédiction et l'entraînement de structures protéiques
+# Auteurs: Les Alternants du Master 2 Bioinformatique de Nantes
+
+set -e
+
+# Fonction d'aide
+show_help() {
+    cat << EOF
+M2FOLD - Prédicteur de structures protéiques
+
+Usage:
+    m2fold prediction -s <sequence.fasta> -o <output> -f <format>
+    m2fold entrainement
+
+Commandes:
+    prediction      Prédire la structure d'une protéine
+    entrainement    Réentraîner le modèle
+
+Options pour 'prediction':
+    -s <sequence>   Séquence protéique (ex: "ACDEFGHIKLMNPQRSTVWY") (obligatoire)
+    -o <output>     Nom du fichier de sortie sans extension (obligatoire)
+    -f <format>     Format de sortie: 'pdb' ou 'npz' (obligatoire)
+
+Exemples:
+    # Prédiction avec sortie PDB
+    m2fold prediction -s "ACDEFGHIKLMNPQRSTVWY" -o resultat -f pdb
+
+    # Prédiction avec sortie NPZ
+    m2fold prediction -s "MKTIIALSYIFCLVFA" -o resultat -f npz
+
+    # Réentraînement du modèle
+    m2fold entrainement
+
+Pour plus d'informations, consultez INSTALL.md et README.md
+EOF
+}
+
+# Vérifier qu'un argument est fourni
+if [ $# -eq 0 ]; then
+    show_help
+    exit 1
+fi
+
+COMMANDE=$1
+shift
+
+case "$COMMANDE" in
+    prediction)
+        # Initialiser les variables
+        SEQUENCE=""
+        OUTPUT=""
+        FORMAT=""
+
+        # Parser les options
+        while getopts "s:o:f:h" opt; do
+            case $opt in
+                s) SEQUENCE="$OPTARG" ;;
+                o) OUTPUT="$OPTARG" ;;
+                f) FORMAT="$OPTARG" ;;
+                h) show_help; exit 0 ;;
+                \?) echo "Option invalide: -$OPTARG" >&2; show_help; exit 1 ;;
+            esac
+        done
+
+        # Vérifier que tous les paramètres obligatoires sont fournis
+        if [ -z "$SEQUENCE" ] || [ -z "$OUTPUT" ] || [ -z "$FORMAT" ]; then
+            echo "Erreur: Tous les paramètres sont obligatoires pour la prédiction"
+            echo ""
+            show_help
+            exit 1
+        fi
+
+        # Vérifier que le format est valide
+        if [ "$FORMAT" != "pdb" ] && [ "$FORMAT" != "npz" ]; then
+            echo "Erreur: Le format doit être 'pdb' ou 'npz'"
+            exit 1
+        fi
+
+        echo "=== M2FOLD - Prédiction de structure protéique ==="
+        echo "Séquence: $SEQUENCE"
+        echo "Sortie: $OUTPUT.$FORMAT"
+        echo "Format: $FORMAT"
+        echo ""
+
+        # Lancer la prédiction
+        python -m script.model.prediction --sequence "$SEQUENCE" --output "$OUTPUT" --format "$FORMAT"
+        ;;
+
+    entrainement|entraînement|train|training)
+        echo "=== M2FOLD - Réentraînement du modèle ==="
+        echo "Lancement de l'entraînement..."
+        echo ""
+
+        # Lancer l'entraînement
+        python -m script.model.main
+        ;;
+
+    help|-h|--help)
+        show_help
+        exit 0
+        ;;
+
+    *)
+        echo "Erreur: Commande inconnue '$COMMANDE'"
+        echo ""
+        show_help
+        exit 1
+        ;;
+esac

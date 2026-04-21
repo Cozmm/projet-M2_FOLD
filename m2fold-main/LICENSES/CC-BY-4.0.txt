@@ -1,0 +1,25 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Les Alternants du Master 2 Bioinformatique de Nantes
+
+Les données de ce projet sont distribuées sous licence
+Creative Commons Attribution 4.0 International.
+
+Vous êtes autorisé à :
+
+  - Partager — copier, distribuer et communiquer le matériel par tous moyens
+    et sous tous formats, y compris à des fins commerciales.
+
+  - Adapter — remixer, transformer et créer à partir du matériel,
+    y compris à des fins commerciales.
+
+Selon les conditions suivantes :
+
+  - Attribution — Vous devez créditer l'œuvre, intégrer un lien vers la licence
+    et indiquer si des modifications ont été effectuées.
+
+Texte complet de la licence :
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Résumé lisible :
+https://creativecommons.org/licenses/by/4.0/

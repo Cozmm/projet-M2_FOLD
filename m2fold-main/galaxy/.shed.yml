@@ -1,0 +1,17 @@
+name: m2fold
+owner: m2fold_team_nantes                   
+description: "Protein 3D structure prediction using AI (M2FOLD)"
+long_description: |
+    M2FOLD predicts protein 3D structures using a Transformer-based
+    deep learning model. It accepts CIF/mmCIF structure files or
+    FASTA protein sequences and produces PDB structure files with
+    confidence scores (pLDDT, PAE, pTM).
+homepage_url: https://gitlab.univ-nantes.fr/m2bi-alt/m2fold
+remote_repository_url: https://gitlab.univ-nantes.fr/m2bi-alt/m2fold
+categories:
+  - Proteomics
+  - Structural Analysis
+type: unrestricted
+auto_tool_repositories:
+  name_template: "{{ tool_id }}"
+  description_template: "Wrapper for {{ tool_name }}"

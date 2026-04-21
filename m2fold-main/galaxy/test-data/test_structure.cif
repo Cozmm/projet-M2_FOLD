@@ -1,0 +1,21 @@
+data_TEST
+#
+_entry.id TEST
+#
+_entity.id 1
+_entity.type polymer
+_entity.pdbx_description 'Test protein'
+#
+_entity_poly.entity_id 1
+_entity_poly.type 'polypeptide(L)'
+_entity_poly.pdbx_seq_one_letter_code
+;MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKT
+;
+#
+_cell.length_a 1.000
+_cell.length_b 1.000
+_cell.length_c 1.000
+_cell.angle_alpha 90.000
+_cell.angle_beta 90.000
+_cell.angle_gamma 90.000
+#

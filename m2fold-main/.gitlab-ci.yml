@@ -1,0 +1,18 @@
+stages:
+  - test
+variables:
+  PYTHON_VERSION: "3.11"  
+test:
+  stage: test
+  image: python:3.11-slim  # Image légère et compatible
+  before_script:
+    - python -m pip install --upgrade pip
+    - pip install numpy==1.26.4 pytest biopython pandas
+  script:
+    - cd script
+    - python -m pytest Tests/test_encode_sequences.py -v
+    - python -m pytest Tests/test_extract_fasta.py -v
+  only:
+    - main
+    - code
+    - merge_requests
